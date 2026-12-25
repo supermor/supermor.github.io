@@ -1,0 +1,30 @@
+name: decode-pdfs
+on:
+  push:
+    branches: [pdf-binary-test]
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pdf-binary-test
+      - name: Decode base64 PDFs into binary files
+        run: |
+          set -euo pipefail
+          cd h1-newsletter/files
+          for f in *.pdf.b64; do
+            base64 -d "$f" > "${f%.b64}"
+          done
+          rm -f *.b64 _test-*
+          cd ../..
+          rm -f .github/workflows/decode-pdfs.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status
+          git commit -m "Add math worksheet PDFs (binary) for h1 newsletter"
+          git push origin HEAD:pdf-binary-test
